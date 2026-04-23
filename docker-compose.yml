@@ -1,0 +1,37 @@
+version: '3'
+services:
+  data-service:
+    build: ./DataService
+    ports:
+      - "5003:5003"
+    networks:
+      - buzz-net
+
+  workflow-service:
+    build: ./WorkflowService
+    ports:
+      - "5002:5002"
+    environment:
+      - ACCESS_KEY=你的AK
+      - SECRET_KEY=你的SK
+      - DATA_SERVICE_URL=http://data-service:5003/events
+    depends_on:
+      - data-service
+    networks:
+      - buzz-net
+
+  presentation-service:
+    build: ./PresentationService
+    ports:
+      - "80:5001"
+    environment:
+      - WORKFLOW_URL=http://workflow-service:5002/submit
+      - DATA_URL=http://data-service:5003/events
+    depends_on:
+      - workflow-service
+    networks:
+      - buzz-net
+
+networks:
+  buzz-net:
+    driver: bridge
